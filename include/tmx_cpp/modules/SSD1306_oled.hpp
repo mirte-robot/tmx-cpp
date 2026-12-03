@@ -12,8 +12,10 @@ namespace tmx_cpp {
 class SSD1306_module : public Module_type {
 public:
   std::function<void(std::vector<uint8_t>)> send_module;
+  /// @param flip Rotate the display content 180 degrees. Sent as an optional
+  ///  third init byte; firmware that does not know it ignores it.
   SSD1306_module(uint8_t i2c_port, uint8_t address = 0x3C, uint8_t width = 128,
-                 uint8_t height = 64);
+                 uint8_t height = 64, bool flip = false);
 
   enum OLED_MSG_TYPES : uint8_t {
     TEXT = 0,
@@ -41,6 +43,7 @@ public:
 private:
   uint8_t i2c_port;
   uint8_t address;
+  bool flip;
 
   uint8_t width_;
   uint8_t height_;

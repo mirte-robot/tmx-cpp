@@ -7,13 +7,14 @@
 using namespace tmx_cpp;
 
 SSD1306_module::SSD1306_module(uint8_t i2c_port, uint8_t address, uint8_t width,
-                               uint8_t height)
-    : i2c_port(i2c_port), address(address), width_(width), height_(height) {
+                               uint8_t height, bool flip)
+    : i2c_port(i2c_port), address(address), flip(flip), width_(width),
+      height_(height) {
   type = MODULE_TYPE::TMX_SSD1306;
 }
 
 std::vector<uint8_t> SSD1306_module::init_data() {
-  return {this->i2c_port, this->address};
+  return {this->i2c_port, this->address, (uint8_t)(this->flip ? 1 : 0)};
 }
 
 void SSD1306_module::data_callback(std::vector<uint8_t> data) {
