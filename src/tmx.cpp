@@ -987,8 +987,12 @@ TMX::parse_buffer_for_message(std::vector<uint8_t> &buffer,
     auto len = buffer[0];
     //   std::cout << "len: " << (int)len << std::endl;
     if (len != wanted_len - 1) {      // different length message
-      if (buffer.size() <= len + 1) { // not enough data
-        return {false, {}};
+      if (buffer.size() <= len + 1) { // does not fit in the buffer
+        // Not a complete message, so probably a stray byte, e.g. the UART
+        // loopback test byte the Pico sends at startup. Skip it and look
+        // further (resync).
+        buffer.erase(buffer.begin());
+        continue;
       }
       buffer.erase(buffer.begin(),
                    buffer.begin() + 1 + len); // remove the message
