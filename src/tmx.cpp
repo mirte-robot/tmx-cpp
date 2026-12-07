@@ -1,4 +1,5 @@
 #include "tmx_cpp/tmx.hpp"
+#include "tmx_cpp/port_handover.hpp"
 #include <algorithm>
 #include <cassert>
 #include <iostream>
@@ -109,6 +110,7 @@ TMX::TMX(std::function<void()> stop_func, std::string port,
       sensors_sys(std::make_shared<Sensors>(this)), is_stopped(false) {
   using namespace std::placeholders;
   std::cout << "TMX version " << GIT_SHA1_TMX << std::endl;
+  request_port(port); // if another program holds the port, ask for it
   this->serial = std::make_shared<CallbackAsyncSerial>(port, 115200);
   // sleep for a second
   this->serial->setCallback([](const char *data, size_t len) {
@@ -1007,6 +1009,7 @@ TMX::parse_buffer_for_message(std::vector<uint8_t> &buffer,
 
 #include <thread>
 bool TMX::check_port(const std::string &port) {
+  request_port(port); // if another program holds the port, ask for it
   std::future<bool> future = std::async(std::launch::async, [&port]() {
     try {
       auto serial = std::make_shared<CallbackAsyncSerial>(port, 115200);

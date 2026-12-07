@@ -27,6 +27,7 @@ add_compile_definitions(GIT_SHA1_TMX="${GIT_SHA1_TMX}")
 add_library(tmx_cpp
   STATIC
   src/tmx.cpp
+  src/port_handover.cpp
   src/tmx_util.cpp
   src/serialization.cpp
   src/board_features.cpp
