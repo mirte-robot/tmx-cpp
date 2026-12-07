@@ -173,3 +173,26 @@ void SSD1306_module::attach_send_module(
     std::function<void(std::vector<uint8_t>)> send_module) {
   this->send_module = send_module;
 }
+
+void SSD1306_module::set_last_words(bool logo, const std::string &text) {
+  send_module({LAST_WORDS_START, (uint8_t)(logo ? 1 : 0)});
+  send_last_words_text(text);
+}
+
+void SSD1306_module::set_final_words(bool logo, const std::string &text) {
+  send_module({LAST_WORDS_FINAL, (uint8_t)(logo ? 1 : 0)});
+  send_last_words_text(text);
+}
+
+void SSD1306_module::show_last_words() { send_module({SHOW_LAST_WORDS}); }
+
+void SSD1306_module::send_last_words_text(const std::string &text) {
+  // Same segments as send_text, to stay within the command length.
+  auto max_msg_len = 30 - 4;
+  for (size_t idx = 0; idx < text.length(); idx += max_msg_len) {
+    auto segment = text.substr(idx, max_msg_len);
+    std::vector<uint8_t> data = {LAST_WORDS_TEXT, (uint8_t)segment.length()};
+    data.insert(data.end(), segment.begin(), segment.end());
+    send_module(data);
+  }
+}

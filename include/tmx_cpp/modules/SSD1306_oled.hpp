@@ -21,7 +21,11 @@ public:
     TEXT = 0,
     TEXT_DONE = 1,
     BINARY = 2,
-    BINARY_DONE = 3
+    BINARY_DONE = 3,
+    LAST_WORDS_START = 4,
+    LAST_WORDS_TEXT = 5,
+    LAST_WORDS_FINAL = 6,
+    SHOW_LAST_WORDS = 7
   };
 
   virtual std::vector<uint8_t> init_data() override;
@@ -35,12 +39,33 @@ public:
   bool send_image(uint8_t width, uint8_t height, uint8_t img_buffer[],
                   std::chrono::milliseconds timeout = 1000ms);
 
+  /// "Last words": what the OLED shows once the computer is gone, for example
+  ///  "You can switch off the robot now". The MCU shows them when it resets
+  ///  the modules (after RESET_BOARD or when the pings stop) and at its next
+  ///  boot. Nothing changes on the screen until then. Firmware that does not
+  ///  know this message ignores it.
+  /// @param logo Show the MIRTE logo (with the text below it). Only the logo
+  ///  shows the boot screen with its counter.
+  /// @param text Text to show, at most 150 characters. Empty for no text.
+  void set_last_words(bool logo, const std::string &text = "");
+  /// Optional second stage of the last words, shown when the computer is
+  ///  completely down: at the very end of a shutdown it sends one more
+  ///  RESET_BOARD. Call after set_last_words.
+  void set_final_words(bool logo, const std::string &text = "");
+  /// Show the last words (their first stage) right away, while the computer
+  ///  still uses the MCU, e.g. at the start of a shutdown. Call after
+  ///  set_last_words. Drawing anything after this replaces them.
+  void show_last_words();
+
   /// The character limit of the OLED display.
-  /// 132 is the maximum amount of characters that fits on the 128x64 OLED with
-  ///  the courB08 6x11 Font (with the last column of text falling off.)
-  const uint8_t character_limit = 132;
+  /// The firmware draws text with the 6x8 font (9 pixels per line): 7 lines of
+  ///  21 characters on the 128x64 OLED, plus 6 newlines. Full lines are needed
+  ///  to align text to the right.
+  const uint8_t character_limit = 7 * 21 + 6;
 
 private:
+  void send_last_words_text(const std::string &text);
+
   uint8_t i2c_port;
   uint8_t address;
   bool flip;
